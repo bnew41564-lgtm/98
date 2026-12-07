@@ -1,57 +1,281 @@
 
-async function placeOrder(){
-  let uid = document.getElementById("uid").value.trim();
-  let payment = document.getElementById("payment").value;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiamondX | Premium Top Up</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;background:#111a2c;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #283650}
+.logo{font-size:23px;font-weight:900;color:#ffc83d}
+.logo span{color:white}
+.container{max-width:1050px;margin:auto;padding:20px}
+.hero{text-align:center;padding:38px 10px;background:linear-gradient(135deg,#172747,#101324);border-radius:20px;margin-bottom:25px}
+.hero h1{font-size:32px;color:#ffcf46}
+.hero p{color:#c4cee0}
+.card{background:#151e31;padding:22px;border:1px solid #293751;border-radius:16px;margin-bottom:20px}
+h2{color:#ffd04b}
+input,select{width:100%;padding:15px;margin:8px 0;background:#0b1425;color:white;border:1px solid #344460;border-radius:9px}
+button{border:0;padding:13px 18px;background:#ffca3a;color:#171717;font-weight:bold;border-radius:9px;cursor:pointer}
+button:hover{background:#ffe08a}
+.full{width:100%;margin-top:12px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.nav button{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pkg{background:#202e48;border:2px solid #34445f;padding:19px 8px;text-align:center;border-radius:13px;cursor:pointer}
+.pkg strong{display:block;color:#ffce43;font-size:21px;margin-bottom:9px}
+.pkg.selected{border-color:#ffcf43;background:#35415a}
+.pkg p{margin:5px;color:#d9e0ef}
+.hidden{display:none}
+.notice{font-size:12px;color:#aebbd0;line-height:1.6}
+.order{background:#202e48;padding:15px;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
+footer{text-align:center;padding:25px;color:#8d9ab0}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:25px}}
+</style>
+</head>
+<body>
 
-  if(!selected){
-    alert("Select a diamond package");
-    return;
-  }
+<header>
+<div class="logo">💎 DIAMOND<span>X</span></div>
+<div>PREMIUM STORE</div>
+</header>
 
-  if(!uid){
-    alert("Enter Player UID");
-    return;
-  }
+<div class="container">
 
-  if(!payment){
-    alert("Select Payment Method");
-    return;
-  }
+<div id="auth">
+<div class="hero">
+<h1>WELCOME TO DIAMONDX</h1>
+<p>Your Diamond Top-Up Demo Store</p>
+</div>
+<div class="card">
+<h2>Account Login</h2>
+<input id="email" type="email" placeholder="Enter Your Email">
+<input id="password" type="password" val catch required placeholder="Create Demo Password">
+<button class="full" onclick="signup()">CREATE ACCOUNT</button>
+<button class="full" onclick="login()">LOGIN</button>
+<p class="notice">Demo account only. Use a demo password, not your email account password.</p>
+</div>
+</div>
 
-  const data = {
-    package: selected[0],
-    price: selected[1],
-    player_uid: uid,
-    payment_method: payment,
-    customer_email: currentUser,
-    order_date: new Date().toLocaleString()
-  };
+<div id="app" class="hidden">
 
-  try{
-    const response = await fetch(
-      "https://submit-form.com/DhnLHhLWv",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify(data)
-      }
-    );
+<div class="hero">
+<h1>DIAMOND TOP-UP STORE</h1>
+<p>Choose your package and create your demo order.</p>
+</div>
 
-    if(!response.ok) throw new Error("Submission failed");
+<div class="nav">
+<button onclick="page('store')">STORE</button>
+<button onclick="page('orders')">MY ORDERS</button>
+<button onclick="page('account')">ACCOUNT</button>
+<button onclick="logout()">LOGOUT</button>
+</div>
 
-    alert("Order information submitted successfully!");
+<section id="store" class="page">
 
-    selected = null;
-    document.querySelectorAll(".package")
-      .forEach(x => x.classList.remove("selected"));
+<div class="card">
+<h2>💎 Diamond Packages</h2>
+<div class="grid" id="packages"></div>
+</div>
 
-    document.getElementById("uid").value = "";
-    document.getElementById("payment").value = "";
+<div class="card">
+<h2>🎮 Player Details</h2>
+<input id="uid" placeholder="Enter Free Fire Player UID">
+<input id="nickname" placeholder="Player Nickname (Optional)">
+</div>
 
-  }catch(error){
-    alert("Order submission failed. Please try again.");
-  }
+<div class="card">
+<h2>💳 Payment Method</h2>
+<select id="payment">
+<option value="">Choose Payment Method</option>
+<option>EasyPaisa - Demo</option>
+<option>JazzCash - Demo</option>
+<option>Bank Transfer - Demo</option>
+</select>
+<p class="notice">Demo checkout only. No real payment is collected.</p>
+<button class="full" onclick="order()">CONTINUE TO ORDER</button>
+</div>
+</section>
+
+<section id="orders" class="page hidden">
+<div class="card">
+<h2>📦 My Orders</h2>
+<div id="orderList"></div>
+</div>
+</section>
+
+<section id="account" class="page hidden">
+<div class="card">
+<h2>👤 My Account</h2>
+<p id="userEmail"></p>
+<p>Account: Demo User</p>
+<p>Store: DiamondX</p>
+<button class="full" onclick="logout()">LOGOUT</button>
+</div>
+</section>
+
+</div>
+</div>
+
+<footer>DIAMONDX © 2026 | Demo Top-Up Store</footer>
+
+<script>
+const FORM_URL="https://submit-form.com/DhnLHhLWv";
+const products=[
+["100 Diamonds","Rs. 90"],
+["310 Diamonds","Rs. 350"],
+["520 Diamonds","Rs. 600"],
+["1060 Diamonds","Rs. 1200"],
+["2180 Diamonds","Rs. 2800"],
+["5600 Diamonds","Rs. 7000"],
+["Weekly Membership","Rs. 250"],
+["Monthly Membership","Rs. 1000"]
+];
+
+let selected=null;
+let user=null;
+
+let accounts=JSON.parse(localStorage.getItem("dx_accounts")||"{}");
+
+const box=document.getElementById("packages");
+
+products.forEach((p,i)=>{
+const el=document.createElement("div");
+el.className="pkg";
+el.innerHTML="<strong>"+p[0]+"</strong><p>"+p[1]+"</p><p>SELECT PACKAGE</p>";
+el.onclick=()=>{
+document.querySelectorAll(".pkg").forEach(x=>x.classList.remove("selected"));
+el.classList.add("selected");
+selected=p;
+};
+box.appendChild(el);
+});
+
+function signup(){
+const e=document.getElementById("email").value.trim().toLowerCase();
+const p=document.getElementById("password").value;
+
+if(!e||!p)return alert("Enter email and demo password");
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return alert("Invalid email");
+if(p.length<6)return alert("Password must be at least 6 characters");
+if(accounts[e])return alert("Account already exists");
+
+accounts[e]=p;
+localStorage.setItem("dx_accounts",JSON.stringify(accounts));
+alert("Demo account created. Please login.");
 }
+
+function login(){
+const e=document.getElementById("email").value.trim().toLowerCase();
+const p=document.getElementById("password").value;
+
+if(accounts[e]!==p)return alert("Incorrect login details");
+
+user=e;
+document.getElementById("auth").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+document.getElementById("userEmail").textContent="Email: "+user;
+page("store");
+}
+
+function logout(){
+user=null;
+selected=null;
+document.getElementById("app").classList.add("hidden");
+document.getElementById("auth").classList.remove("hidden");
+}
+
+function page(name){
+document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+document.getElementById(name).classList.remove("hidden");
+if(name==="orders")loadOrders();
+}
+
+async function order(){
+if(!selected)return alert("Please select a package");
+
+const uid=document.getElementById("uid").value.trim();
+const nickname=document.getElementById("nickname").value.trim();
+const payment=document.getElementById("payment").value;
+
+if(!uid)return alert("Enter Player UID");
+if(!payment)return alert("Select a payment method");
+
+const data={
+customer_email:user,
+package:selected[0],
+price:selected[1],
+player_uid:uid,
+nickname:nickname,
+payment_method:payment,
+status:"DEMO - NOT PAID",
+date:new Date().toLocaleString()
+};
+
+try{
+const response=await fetch(FORM_URL,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Accept":"application/json"
+},
+body:JSON.stringify(data)
+});
+
+if(!response.ok)throw new Error("Form submission failed");
+
+let orders=JSON.parse(localStorage.getItem("dx_orders")||"{}");
+if(!orders[user])orders[user]=[];
+orders[user].push(data);
+localStorage.setItem("dx_orders",JSON.stringify(orders));
+
+alert("Demo order submitted successfully!");
+
+selected=null;
+document.querySelectorAll(".pkg").forEach(x=>x.classList.remove("selected"));
+document.getElementById("uid").value="";
+document.getElementById("nickname").value="";
+document.getElementById("payment").value="";
+page("orders");
+
+}catch(err){
+alert("Order submission failed. Please try again.");
+}
+}
+
+function loadOrders(){
+const all=JSON.parse(localStorage.getItem("dx_orders")||"{}");
+const list=document.getElementById("orderList");
+list.innerHTML="";
+const mine=all[user]||[];
+
+if(!mine.length){
+list.textContent="No orders found.";
+return;
+}
+
+mine.slice().reverse().forEach(o=>{
+const div=document.createElement("div");
+div.className="order";
+
+const title=document.createElement("h3");
+title.textContent=o.package;
+
+const details=document.createElement("p");
+details.textContent="Price: "+o.price+" | UID: "+o.player_uid;
+
+const status=document.createElement("p");
+status.textContent="Status: "+o.status;
+
+const date=document.createElement("small");
+date.textContent=o.date;
+
+div.append(title,details,status,date);
+list.appendChild(div);
+});
+}
+</script>
+</body>
+</html>
