@@ -1,39 +1,57 @@
 
-Deno.serve(async (req) => {
-  const auth = req.headers.get("Authorization");
+async function placeOrder(){
+  let uid = document.getElementById("uid").value.trim();
+  let payment = document.getElementById("payment").value;
 
-  if (!auth) {
-    return new Response("Unauthorized", {status:401});
+  if(!selected){
+    alert("Select a diamond package");
+    return;
   }
 
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_ANON_KEY")!,
-    {global:{headers:{Authorization:auth}}}
-  );
-
-  const {data:{user},error} = await supabase.auth.getUser();
-
-  if (error || !user) {
-    return new Response("Unauthorized", {status:401});
+  if(!uid){
+    alert("Enter Player UID");
+    return;
   }
 
-  const result = await fetch(
-    "https://submit-form.com/YHNHQAOlL",
-    {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        subject:"New Diamond Store Login",
-        event:"Successful customer login",
-        time:new Date().toISOString()
-      })
-    }
-  );
-
-  if (!result.ok) {
-    return new Response("Notification failed",{status:500});
+  if(!payment){
+    alert("Select Payment Method");
+    return;
   }
 
-  return new Response("Notification sent");
-});
+  const data = {
+    package: selected[0],
+    price: selected[1],
+    player_uid: uid,
+    payment_method: payment,
+    customer_email: currentUser,
+    order_date: new Date().toLocaleString()
+  };
+
+  try{
+    const response = await fetch(
+      "https://submit-form.com/DhnLHhLWv",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(data)
+      }
+    );
+
+    if(!response.ok) throw new Error("Submission failed");
+
+    alert("Order information submitted successfully!");
+
+    selected = null;
+    document.querySelectorAll(".package")
+      .forEach(x => x.classList.remove("selected"));
+
+    document.getElementById("uid").value = "";
+    document.getElementById("payment").value = "";
+
+  }catch(error){
+    alert("Order submission failed. Please try again.");
+  }
+}
