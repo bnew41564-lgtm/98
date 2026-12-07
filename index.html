@@ -1,0 +1,39 @@
+
+Deno.serve(async (req) => {
+  const auth = req.headers.get("Authorization");
+
+  if (!auth) {
+    return new Response("Unauthorized", {status:401});
+  }
+
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    {global:{headers:{Authorization:auth}}}
+  );
+
+  const {data:{user},error} = await supabase.auth.getUser();
+
+  if (error || !user) {
+    return new Response("Unauthorized", {status:401});
+  }
+
+  const result = await fetch(
+    "https://submit-form.com/YHNHQAOlL",
+    {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        subject:"New Diamond Store Login",
+        event:"Successful customer login",
+        time:new Date().toISOString()
+      })
+    }
+  );
+
+  if (!result.ok) {
+    return new Response("Notification failed",{status:500});
+  }
+
+  return new Response("Notification sent");
+});
